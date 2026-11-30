@@ -547,6 +547,16 @@ h2 {
   color: var(--ink);
 }
 
+.voice-name {
+  margin: 0.25rem 0 0;
+  color: #f3f5f6;
+  opacity: 0.7;
+  font-size: 0.75rem;
+}
+.voice-name:empty {
+  display: none;
+}
+
 .engine {
   margin-top: 1rem;
   color: var(--muted);

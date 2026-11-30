@@ -28,6 +28,7 @@
     stamp: $('stamp'),
     quotes: $('quotes'),
     engine: $('engine'),
+    voice: $('voice'),
   };
 
   const state = {
@@ -42,6 +43,8 @@
     typingOnly: !Recognition,
     interimLine: null,
     voiceWarned: new Set(),
+    step: 'problem', // what the assistant just asked, to know how long a pause to allow
+    lastSaid: '', // the assistant's last reply, to ignore it if the microphone hears it back
   };
 
   /* ---------- small UI helpers ---------- */
@@ -172,15 +175,48 @@
 
   /* ---------- speaking ---------- */
 
+  /**
+   * Chrome fills its voice list a moment after the page loads. Speaking before
+   * that makes it use the default English voice, which cannot read Hindi, Tamil
+   * or Kannada and says only the punctuation ("dot", "question mark").
+   */
+  function voicesReady() {
+    if (!synth || synth.getVoices().length) return Promise.resolve();
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, 2000);
+      synth.addEventListener?.(
+        'voiceschanged',
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+  }
+
+  /** A voice for this language only. Never another language's voice. */
   function pickVoice(locale) {
     const voices = synth ? synth.getVoices() : [];
     if (!voices.length) return { voice: null, known: false };
     const tag = (v) => v.lang.replace('_', '-').toLowerCase();
     const want = locale.toLowerCase();
     const base = want.split('-')[0];
-    const voice = voices.find((v) => tag(v) === want) || voices.find((v) => tag(v).split('-')[0] === base) || null;
+    const matching = voices.filter((v) => tag(v) === want || tag(v).split('-')[0] === base);
+    // Prefer the exact locale, then voices installed on the device: Chrome's
+    // online "Google" voices can stop half-way through a sentence.
+    const score = (v) => (tag(v) === want ? 2 : 0) + (v.localService ? 1 : 0);
+    const voice = matching.sort((a, b) => score(b) - score(a))[0] || null;
     return { voice, known: true };
   }
+
+  /** What the voice should say: no punctuation for it to read out ("dot"). */
+  const forSpeech = (sentence) =>
+    sentence
+      .replace(/[.?!।॥…]+/g, ' ')
+      .replace(/["“”'‘’()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const readingTime = (text) => Math.min(9000, 1200 + text.length * 45);
@@ -188,8 +224,8 @@
   function speakSentence(text, locale, voice) {
     return new Promise((resolve) => {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = locale;
-      if (voice) utterance.voice = voice;
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
       let settled = false;
       const done = () => {
         if (settled) return;
@@ -215,8 +251,10 @@
     if (!text) return;
     if (!synth) return wait(readingTime(text));
 
-    const { voice, known } = pickVoice(locale);
-    if (known && !voice) {
+    await voicesReady();
+    const { voice } = pickVoice(locale);
+    els.voice.textContent = voice ? `Voice: ${voice.name} (${voice.lang})` : 'Voice: none for this language, text only';
+    if (!voice) {
       // This device has no voice for the language. Captions still carry the call.
       if (!state.voiceWarned.has(locale)) {
         state.voiceWarned.add(locale);
@@ -230,9 +268,12 @@
     const sentences = text.match(/[^.?!।]+[.?!।]*/g) || [text];
     for (const sentence of sentences) {
       if (!isCurrent()) return;
-      const clean = sentence.trim();
-      if (clean) await speakSentence(clean, locale, voice);
+      const clean = forSpeech(sentence);
+      if (/[\p{L}\p{N}]/u.test(clean)) await speakSentence(clean, locale, voice);
     }
+    // Do not open the microphone while the speaker is still playing, or it hears the assistant.
+    for (let i = 0; i < 40 && synth.speaking && isCurrent(); i++) await wait(150);
+    await wait(350);
   }
 
   /* ---------- listening ---------- */
@@ -257,6 +298,58 @@
     els.typeInput.focus();
   }
 
+  /*
+    Turn-taking, tuned for real callers. People pause, say "hmm", trail off
+    with "wo..." and restart. Chrome's single-phrase mode ends at the first
+    pause and sends half a sentence, so instead we keep the microphone open
+    and decide ourselves when the caller has finished:
+      - the turn ends after END_SILENCE_MS of quiet once real words are heard,
+        or after a longer pause if the last word is a filler ("hmm", "uh", "wo");
+      - punctuation-only results ("...") and filler-only speech are not a turn;
+      - if Chrome drops the microphone on its own, it is quietly restarted;
+      - nothing at all for NO_SPEECH_MS sends an empty turn ("I could not hear you");
+      - words that just echo the assistant's own reply are ignored.
+  */
+  // How long a pause ends the turn. Describing a problem takes thought; "yes" does not.
+  const END_SILENCE_MS = { problem: 2300, car: 1700, area: 1900, option: 1300, confirm: 1300 };
+  const DEFAULT_END_SILENCE_MS = 1800;
+  const TRAILING_FILLER_SILENCE_MS = 3200;
+  const NO_SPEECH_MS = 9000;
+  const MAX_TURN_MS = 25000;
+
+  const FILLERS = new Set([
+    'hmm', 'hm', 'hmmm', 'mm', 'um', 'umm', 'uh', 'uhh', 'ah', 'er', 'erm', 'eh', 'so', 'and', 'like', 'actually',
+    'basically', 'wo', 'woh', 'vo', 'matlab', 'aur', 'yaar', 'arre', 'toh',
+    'अं', 'हम्म', 'वो', 'मतलब', 'और', 'यार', 'अरे', 'तो',
+    'அது', 'அப்புறம்', 'வந்து', 'ம்ம்', 'ಅದು', 'ಮತ್ತೆ', 'ಅಂದ್ರೆ', 'ಹ್ಮ್',
+  ]);
+
+  const wordsOf = (text) =>
+    text
+      .toLowerCase()
+      .replace(/[.,!?;:"'…।()\-–—]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+
+  // A sentence that ends on these is not finished yet: "gaadi ka...", "when I...".
+  const UNFINISHED = new Set([
+    'ka', 'ki', 'ke', 'ko', 'mein', 'me', 'se', 'par', 'pe', 'jab', 'kyunki', 'lekin',
+    'का', 'की', 'के', 'को', 'में', 'से', 'पर', 'जब', 'क्योंकि', 'लेकिन',
+    'the', 'a', 'an', 'my', 'is', 'of', 'to', 'with', 'when', 'because', 'but', 'in', 'on', 'it', 'its', 'was', 'are',
+  ]);
+
+  /** True when the text has at least one word that is not a filler. */
+  const hasRealWords = (text) => wordsOf(text).some((w) => !FILLERS.has(w));
+
+  /** True when most of what was heard is the assistant's own last reply (speaker echo). */
+  function isEcho(text) {
+    const heard = wordsOf(text);
+    if (heard.length < 3 || !state.lastSaid) return false;
+    const said = new Set(wordsOf(state.lastSaid));
+    const overlap = heard.filter((w) => said.has(w)).length;
+    return overlap / heard.length >= 0.8;
+  }
+
   function listen() {
     if (state.typingOnly) {
       setPhase('listening', 'Your turn. Type the reply below.');
@@ -264,54 +357,112 @@
       return;
     }
 
-    setPhase('listening', 'Listening. Speak now.');
-    const recognition = new Recognition();
-    state.recognition = recognition;
-    recognition.lang = state.locale;
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-
-    let finalText = '';
+    setPhase('listening', 'Listening. Speak now, take your time.');
+    const turnToken = state.turnToken;
+    const startedAt = Date.now();
+    let committed = ''; // final text from earlier recognition sessions in this turn
+    let finalText = ''; // final text from the current session
+    let interim = '';
+    let lastHeardAt = 0;
     let blocked = false;
+    let ticker = null;
 
-    recognition.onresult = (event) => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const result = event.results[i];
-        if (result.isFinal) finalText += result[0].transcript;
-        else interim += result[0].transcript;
-      }
-      showInterim((finalText + ' ' + interim).trim());
-    };
+    const stillMine = () => turnToken === state.turnToken && state.phase === 'listening';
+    const heardSoFar = () => `${committed} ${finalText} ${interim}`.replace(/\s+/g, ' ').trim();
 
-    recognition.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        blocked = true;
-        useTyping('The microphone is blocked. Allow it in the address bar and start a new call, or type the reply.');
-      } else if (event.error === 'audio-capture') {
-        blocked = true;
-        useTyping('No microphone was found. Plug one in and start a new call, or type the reply.');
-      } else if (event.error === 'network' || event.error === 'language-not-supported') {
-        blocked = true;
-        useTyping('Speech recognition is not available right now. Type the reply to continue the call.');
-      }
-      // "no-speech" and "aborted" fall through to onend.
-    };
-
-    recognition.onend = () => {
-      if (state.recognition !== recognition) return;
-      state.recognition = null;
-      if (blocked) return;
-      sendTurn(finalText.trim()); // an empty string tells the server we heard nothing
-    };
-
-    try {
-      recognition.start();
-    } catch {
-      state.recognition = null;
-      useTyping('Speech recognition could not start. Type the reply to continue the call.');
+    function finish(text) {
+      clearInterval(ticker);
+      if (!stillMine()) return;
+      sendTurn(text);
     }
+
+    // Decide every 200 ms whether the caller has finished speaking.
+    ticker = setInterval(() => {
+      if (!stillMine()) return clearInterval(ticker);
+      const now = Date.now();
+      const text = heardSoFar();
+      if (!lastHeardAt) {
+        if (now - startedAt >= NO_SPEECH_MS) finish(''); // heard nothing at all
+        return;
+      }
+      const quiet = now - lastHeardAt;
+      const words = wordsOf(text);
+      const lastWord = words[words.length - 1];
+      const trailsOff = words.length && (FILLERS.has(lastWord) || UNFINISHED.has(lastWord));
+      if (now - startedAt >= MAX_TURN_MS) return finish(text);
+      if (!hasRealWords(text)) {
+        // Only "hmm" or "..." so far: give them time, but do not wait forever.
+        if (quiet >= NO_SPEECH_MS / 2) finish(text);
+        return;
+      }
+      const endAfter = END_SILENCE_MS[state.step] || DEFAULT_END_SILENCE_MS;
+      if (quiet >= (trailsOff ? TRAILING_FILLER_SILENCE_MS : endAfter)) finish(text);
+    }, 200);
+
+    function startSession() {
+      if (!stillMine()) return;
+      const recognition = new Recognition();
+      state.recognition = recognition;
+      recognition.lang = state.locale;
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.maxAlternatives = 1;
+      finalText = '';
+      interim = '';
+
+      recognition.onresult = (event) => {
+        let fin = '';
+        let live = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const result = event.results[i];
+          const transcript = result[0].transcript;
+          if (result.isFinal) fin += ` ${transcript}`;
+          else live += ` ${transcript}`;
+        }
+        // Drop what is only punctuation ("...") and what echoes the assistant.
+        const clean = (t) => (/[\p{L}\p{N}]/u.test(t) && !isEcho(t) ? t.trim() : '');
+        finalText = clean(fin);
+        interim = clean(live);
+        if (finalText || interim) lastHeardAt = Date.now();
+        showInterim(heardSoFar());
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          blocked = true;
+          useTyping('The microphone is blocked. Allow it in the address bar and start a new call, or type the reply.');
+        } else if (event.error === 'audio-capture') {
+          blocked = true;
+          useTyping('No microphone was found. Plug one in and start a new call, or type the reply.');
+        } else if (event.error === 'language-not-supported') {
+          blocked = true;
+          useTyping('Speech recognition does not support this language here. Type the reply to continue the call.');
+        }
+        // "no-speech", "aborted" and short "network" blips: onend restarts the microphone.
+      };
+
+      recognition.onend = () => {
+        if (state.recognition !== recognition) return;
+        state.recognition = null;
+        if (blocked) return clearInterval(ticker);
+        // Chrome stopped on its own (a pause, a network blip, its time limit).
+        // Keep what we heard and open the microphone again: the ticker ends the turn.
+        committed = `${committed} ${finalText} ${interim}`.trim();
+        finalText = '';
+        interim = '';
+        if (stillMine()) setTimeout(startSession, 120);
+      };
+
+      try {
+        recognition.start();
+      } catch {
+        state.recognition = null;
+        clearInterval(ticker);
+        useTyping('Speech recognition could not start. Type the reply to continue the call.');
+      }
+    }
+
+    startSession();
   }
 
   /* ---------- the call ---------- */
@@ -322,7 +473,11 @@
     const isCurrent = () => callToken === state.callToken && turnToken === state.turnToken;
 
     renderCard(reply.agent);
-    if (reply.say) addLine('assistant', reply.say);
+    state.step = reply.agent.step;
+    if (reply.say) {
+      addLine('assistant', reply.say);
+      state.lastSaid = reply.say;
+    }
     setPhase('speaking', 'Assistant is speaking.');
     await speak(reply.say, reply.locale, isCurrent);
     if (!isCurrent()) return;
