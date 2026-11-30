@@ -4,6 +4,8 @@ A voice-first call assistant for doorstep car service, for car owners across Ind
 
 Built for the Build for Bharat hackathon (Scaler x Wispr Flow), Round 2. Theme: Livelihoods and small business.
 
+**Live:** https://awaaz-garage.onrender.com (open in Chrome and allow the microphone; on the free plan the first visit after a quiet spell can take about a minute to wake up)
+
 ## Run it
 
 You need Docker. No keys, no `.env` file.
