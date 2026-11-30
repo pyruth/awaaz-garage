@@ -76,3 +76,17 @@ test('A call that loops forever is handed over, not kept open', async () => {
   }
   assert.notEqual(r.agent.status, 'in_progress');
 });
+
+test('Behind a proxy, a faked x-forwarded-for does not change who the visitor is', () => {
+  const { clientIp } = require('../server/security');
+  const req = (headers) => ({ headers, socket: { remoteAddress: '10.0.0.1' } });
+  process.env.TRUST_PROXY = '1';
+  try {
+    assert.equal(clientIp(req({ 'x-forwarded-for': '9.9.9.9, 203.0.113.7' })), '203.0.113.7');
+    assert.equal(clientIp(req({ 'cf-connecting-ip': '198.51.100.2', 'x-forwarded-for': '9.9.9.9' })), '198.51.100.2');
+  } finally {
+    delete process.env.TRUST_PROXY;
+  }
+  // Without TRUST_PROXY the headers are ignored entirely.
+  assert.equal(clientIp(req({ 'x-forwarded-for': '9.9.9.9', 'cf-connecting-ip': '9.9.9.9' })), '10.0.0.1');
+});

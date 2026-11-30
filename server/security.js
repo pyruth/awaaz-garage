@@ -38,14 +38,21 @@ function applyHeaders(res) {
 }
 
 /**
- * The visitor's address. Behind a hosting proxy (TRUST_PROXY=1) the real
- * address is in x-forwarded-for; otherwise that header is ignored, because
- * anyone can set it.
+ * The visitor's address. Only behind a hosting proxy (TRUST_PROXY=1) are proxy
+ * headers read; otherwise anyone could set them.
+ *  - cf-connecting-ip: Cloudflare (in front of Render) always overwrites it.
+ *  - else the LAST x-forwarded-for entry, the one our proxy added. The first
+ *    entries come from the visitor and can be faked to dodge rate limits.
  */
 function clientIp(req) {
   if (process.env.TRUST_PROXY === '1') {
-    const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    if (forwarded) return forwarded.slice(0, 64);
+    const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+    if (cf) return cf.slice(0, 64);
+    const chain = String(req.headers['x-forwarded-for'] || '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (chain.length) return chain[chain.length - 1].slice(0, 64);
   }
   return req.socket.remoteAddress || 'unknown';
 }
