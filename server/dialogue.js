@@ -23,6 +23,8 @@ const MAX_MISSES = 2; // failed attempts on one question before a human takes ov
 const MAX_SILENCES = 3;
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const MAX_SESSIONS = 500;
+const IDLE_WHEN_FULL_MS = 3 * 60 * 1000; // when full, calls quiet this long are freed
+const MAX_TURNS = 40; // a real call takes about 6 to 10; more is a loop or a script
 
 const sessions = new Map();
 
@@ -30,8 +32,10 @@ const sessions = new Map();
 
 function createSession(langId) {
   if (sessions.size >= MAX_SESSIONS) {
-    // Drop the oldest call so a busy demo cannot grow memory without limit.
-    sessions.delete(sessions.keys().next().value);
+    // Free calls that went quiet, but never cut off a caller who is still talking:
+    // otherwise a flood of new calls could push real callers out.
+    sweepSessions(Date.now(), IDLE_WHEN_FULL_MS);
+    if (sessions.size >= MAX_SESSIONS) return null;
   }
   const lang = getLanguage(langId);
   const session = {
@@ -61,8 +65,8 @@ function createSession(langId) {
 
 const getSession = (id) => sessions.get(id) || null;
 
-function sweepSessions(now = Date.now()) {
-  for (const [id, s] of sessions) if (now - s.updatedAt > SESSION_TTL_MS) sessions.delete(id);
+function sweepSessions(now = Date.now(), maxIdleMs = SESSION_TTL_MS) {
+  for (const [id, s] of sessions) if (now - s.updatedAt > maxIdleMs) sessions.delete(id);
 }
 setInterval(sweepSessions, 60 * 1000).unref();
 
@@ -256,6 +260,7 @@ function freeTextValue(text) {
 
 function startCall(langId) {
   const s = createSession(langId);
+  if (!s) return null; // every line is busy
   return ask(s, say(s.lang, 'greet', { brand: BRAND }));
 }
 
@@ -270,6 +275,7 @@ async function handleTurn(callId, rawText) {
 
   const text = String(rawText || '').slice(0, 500).trim();
   s.turns += 1;
+  if (s.turns > MAX_TURNS) return handoff(s, 'unsure');
 
   if (!text) {
     s.silences += 1;

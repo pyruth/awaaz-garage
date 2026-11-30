@@ -99,6 +99,9 @@ All are optional. See `.env.example`.
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint of the chat model provider |
 | `LLM_TIMEOUT_MS` | `6000` | How long to wait for the AI model before the rules answer |
 | `PORT` | `3000` | Port the server listens on |
+| `TRUST_PROXY` | empty | Set to `1` behind a hosting proxy, so rate limits count real visitors |
+| `RATE_CALLS_PER_10MIN` | `20` | New calls per visitor every 10 minutes |
+| `RATE_TURNS_PER_MIN` | `60` | Replies per visitor per minute |
 
 ## Project layout
 
@@ -119,13 +122,24 @@ test/
   dialogue.test.js      whole calls played in each language
 ```
 
+## Security on a public link
+
+- **Rate limits** per visitor and for the whole server: a script cannot flood calls or run up an AI model bill (`server/security.js`).
+- **Real callers are never cut off.** When all lines are full, only calls that went quiet are freed; otherwise new calls get "lines busy".
+- **A call cannot loop forever.** After 40 turns it is handed to a person.
+- **Security headers** on every response: the page cannot be framed by another site, runs only its own scripts and styles, and may use only its own microphone.
+- **Small, JSON-only requests.** Bodies over 10 KB are dropped; plain cross-site form posts are refused.
+- **Slow connections are timed out**, so a few slow clients cannot tie up the server.
+- **No secrets in the browser or the repo.** The optional AI key stays on the server; nothing the caller says is logged or stored.
+- The container runs as a non-root user and only `public/` is served.
+
 ## Tests
 
 ```bash
 npm test
 ```
 
-28 tests play full calls in English, Hindi, Hinglish, Tamil and Kannada, and check the handover and safety cases (for example, a question is never heard as "yes", and "haan, ek minute" never books). They also cover messy, real speech: callers who describe a symptom instead of naming the problem ("hot air from the vents", "gaadi garam ho rahi hai"), Kannada and Tamil said in English letters ("eradu", "houdu"), and background chatter at the car question.
+35 tests play full calls in English, Hindi, Hinglish, Tamil and Kannada, and check the handover and safety cases (for example, a question is never heard as "yes", and "haan, ek minute" never books). They also cover messy, real speech: callers who describe a symptom instead of naming the problem ("hot air from the vents", "gaadi garam ho rahi hai"), Kannada and Tamil said in English letters ("eradu", "houdu"), and background chatter at the car question.
 
 ## What this prototype does not do yet
 

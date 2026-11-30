@@ -11,6 +11,8 @@ services:
     envVars:
       - key: BRAND_NAME
         value: Awaaz Garage
+      - key: TRUST_PROXY
+        value: "1"
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL

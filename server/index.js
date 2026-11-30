@@ -18,6 +18,7 @@ const path = require('node:path');
 const dialogue = require('./dialogue');
 const llm = require('./llm');
 const { LANGUAGES } = require('./phrases');
+const security = require('./security');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -104,9 +105,17 @@ async function route(req, res) {
     });
   }
 
+  if (req.method === 'POST' && (pathname === '/api/call/start' || pathname === '/api/call/turn')) {
+    if (!security.isJson(req)) return sendJson(res, 415, { error: 'Send JSON.' });
+    const limited = security.checkRate(pathname.endsWith('/start') ? 'start' : 'turn', req);
+    if (limited) return sendJson(res, 429, { error: limited });
+  }
+
   if (req.method === 'POST' && pathname === '/api/call/start') {
     const body = await readJson(req);
-    return sendJson(res, 200, dialogue.startCall(String(body.lang || 'en')));
+    const reply = dialogue.startCall(String(body.lang || 'en'));
+    if (!reply) return sendJson(res, 503, { error: 'All lines are busy. Please try again in a few minutes.' });
+    return sendJson(res, 200, reply);
   }
 
   if (req.method === 'POST' && pathname === '/api/call/turn') {
@@ -122,12 +131,18 @@ async function route(req, res) {
 }
 
 const server = http.createServer((req, res) => {
+  security.applyHeaders(res);
   route(req, res).catch((err) => {
     const status = err.status || 500;
     if (status === 500) console.error('[server]', err);
     if (!res.headersSent) sendJson(res, status, { error: status === 500 ? 'Something went wrong' : err.message });
   });
 });
+
+// Drop connections that send too slowly, so a few slow clients cannot tie the server up.
+server.headersTimeout = 10 * 1000;
+server.requestTimeout = 15 * 1000;
+server.keepAliveTimeout = 5 * 1000;
 
 function start(port = PORT) {
   return new Promise((resolve) => {
