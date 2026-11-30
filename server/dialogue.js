@@ -322,7 +322,14 @@ async function handleTurn(callId, rawText) {
     }
 
     case 'area': {
-      if (u.area) s.area = u.area;
+      if (u.area) {
+        // Keep the caller's own words when they said more than the area name:
+        // "Indira Nagar, Lucknow" is not Bengaluru's Indiranagar, and
+        // "Koramangala 5th block" helps the mechanic find the house.
+        const said = cleanFreeText(text);
+        const saidMore = said.split(' ').length > normalize(u.area.name).split(' ').length;
+        s.area = saidMore && looksLikeName(text, MAX_AREA_WORDS) ? { name: freeTextValue(text), known: false } : u.area;
+      }
       // A car name or "I don't know" is not an address; nor is long chatter.
       else if (!u.car && !u.unsure && looksLikeName(text, MAX_AREA_WORDS)) {
         s.area = { name: freeTextValue(text), known: false };

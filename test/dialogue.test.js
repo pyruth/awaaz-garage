@@ -145,7 +145,21 @@ test('"Near the highway" as an address is not an emergency', async () => {
   const r = await play('en', ['battery is dead', 'Alto', 'near the highway in Hebbal']);
   assert.equal(r.agent.status, 'in_progress');
   assert.equal(r.agent.step, 'option');
-  assert.equal(r.agent.area, 'Hebbal');
+  assert.equal(r.agent.area, 'Near The Highway In Hebbal'); // the landmark helps the mechanic
+});
+
+test('Places across India keep the city the caller said', async () => {
+  const places = [
+    ['Andheri West, Mumbai', 'Andheri West Mumbai'],
+    ['Indira Nagar Lucknow', 'Indira Nagar Lucknow'], // not Bengaluru's Indiranagar
+    ['Koramangala', 'Koramangala'],
+    ['अंधेरी, मुंबई', 'अंधेरी मुंबई'],
+  ];
+  for (const [said, area] of places) {
+    const r = await play('en', ['my AC is not cooling', 'Swift', said]);
+    assert.equal(r.agent.area, area, said);
+    assert.equal(r.agent.step, 'option', said);
+  }
 });
 
 test('Saying no at confirmation books nothing and goes back to the options', async () => {

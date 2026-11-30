@@ -1,6 +1,6 @@
 # Awaaz Garage
 
-A voice-first call assistant for a doorstep car service. The caller describes the car problem in their own language, hears three repair quotes, and books a mechanic by saying yes. If it is an emergency, or the assistant cannot understand, the call goes to a human who already has the details.
+A voice-first call assistant for doorstep car service, for car owners across India. The caller describes the car problem in their own language, hears three repair quotes, and books a mechanic by saying yes. If it is an emergency, or the assistant cannot understand, the call goes to a human who already has the details.
 
 Built for the Build for Bharat hackathon (Scaler x Wispr Flow), Round 2. Theme: Livelihoods and small business.
 
@@ -133,8 +133,9 @@ npm test
 - **Speech depends on the browser.** Recognition needs Chrome or Edge and an internet connection. Other browsers fall back to typing.
 - **Spoken replies need a voice on the device.** If the device has no Tamil or Kannada voice installed, replies appear as text and the call continues.
 - **No interrupting.** The caller speaks after the assistant finishes. Typing a reply while it speaks does interrupt it.
-- **Sample data only.** Prices, cars and areas are invented for the demo. Bookings are not saved and no SMS is sent.
-- **Nine services, four languages.** Anything else is handed to a human.
+- **Sample data only.** Prices, cars and areas are invented for the demo. Bookings are not saved, no SMS is sent, and prices are the same in every city.
+- **Nine services, four languages to start.** English, Hindi, Tamil and Kannada today; each new language is a set of phrases and problem words, not new code. Anything else is handed to a human.
+- **Any city.** The caller says their area and city in their own words, and it is kept as said for the mechanic. The sample neighbourhood list is from Bengaluru, but it is only a shortcut; places elsewhere are accepted as spoken.
 
 ## Data note
 
