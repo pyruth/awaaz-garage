@@ -1,0 +1,19 @@
+# One-click hosting on Render (https://render.com): New > Blueprint > pick this repo.
+# Render builds the Dockerfile, sets PORT itself, and serves the app over HTTPS,
+# which browsers need before they allow the microphone.
+# No keys are needed. The optional AI model keys can be added in the Render dashboard.
+services:
+  - type: web
+    name: awaaz-garage
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: BRAND_NAME
+        value: Awaaz Garage
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
