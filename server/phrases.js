@@ -66,6 +66,11 @@ const PHRASES = {
     handoffUnsure:
       'I am sorry, I could not understand properly. I am connecting you to our team. They will have what you told me.',
     noInput: 'I could not hear you. Please say it again.',
+    waitOk: 'Sure, take your time. When you are ready, say yes to book, or no to cancel.',
+    unknownCar: 'car',
+    carUnknown: 'No problem, the mechanic will check the car on the visit. Which area are you in?',
+    askCarAgain: 'Sorry, I did not catch the car. Just say the car name, like Swift, i20 or Nexon.',
+    askAreaAgain: 'Sorry, I did not catch the area. Just say the area name, like Koramangala or Whitefield.',
   },
 
   hi: {
@@ -92,6 +97,11 @@ const PHRASES = {
     handoffUnsure:
       'माफ़ कीजिए, मैं ठीक से समझ नहीं पाई। मैं आपको हमारी टीम से जोड़ रही हूँ। आपने जो बताया, वह उनके पास है।',
     noInput: 'आपकी आवाज़ नहीं आई। कृपया फिर से बोलिए।',
+    waitOk: 'ज़रूर, आराम से सोचिए। तैयार हों तो बुक करने के लिए हाँ, या रद्द करने के लिए नहीं बोलिए।',
+    unknownCar: 'गाड़ी',
+    carUnknown: 'कोई बात नहीं, मैकेनिक आकर गाड़ी देख लेगा। आप किस इलाके में हैं?',
+    askCarAgain: 'माफ़ कीजिए, गाड़ी का नाम समझ नहीं आया। बस नाम बताइए, जैसे स्विफ्ट, आई ट्वेंटी या नेक्सॉन।',
+    askAreaAgain: 'माफ़ कीजिए, इलाका समझ नहीं आया। बस इलाके का नाम बताइए, जैसे कोरमंगला या व्हाइटफ़ील्ड।',
   },
 
   ta: {
@@ -118,6 +128,11 @@ const PHRASES = {
     handoffUnsure:
       'மன்னிக்கவும், எனக்குச் சரியாகப் புரியவில்லை. உங்களை எங்கள் டீமுடன் இணைக்கிறேன். நீங்க சொன்னது அவர்களிடம் இருக்கு.',
     noInput: 'உங்க குரல் கேட்கவில்லை. மறுபடியும் சொல்லுங்க.',
+    waitOk: 'சரி, நிதானமா யோசிங்க. ரெடியானதும் புக் செய்ய ஆம், வேண்டாம்னா இல்லை சொல்லுங்க.',
+    unknownCar: 'கார்',
+    carUnknown: 'பரவாயில்ல, மெக்கானிக் வந்து காரைப் பார்ப்பார். நீங்க எந்த ஏரியாவில் இருக்கீங்க?',
+    askCarAgain: 'மன்னிக்கவும், கார் பெயர் புரியல. ஸ்விஃப்ட், ஐ ட்வென்டி, நெக்ஸான் மாதிரி பெயரை மட்டும் சொல்லுங்க.',
+    askAreaAgain: 'மன்னிக்கவும், ஏரியா புரியல. கோரமங்களா, வைட்ஃபீல்ட் மாதிரி ஏரியா பெயரை சொல்லுங்க.',
   },
 
   kn: {
@@ -144,6 +159,11 @@ const PHRASES = {
     handoffUnsure:
       'ಕ್ಷಮಿಸಿ, ನನಗೆ ಸರಿಯಾಗಿ ಅರ್ಥವಾಗಲಿಲ್ಲ. ನಿಮ್ಮನ್ನು ನಮ್ಮ ತಂಡಕ್ಕೆ ಸಂಪರ್ಕಿಸುತ್ತೇನೆ. ನೀವು ಹೇಳಿದ್ದು ಅವರ ಬಳಿ ಇದೆ.',
     noInput: 'ನಿಮ್ಮ ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ.',
+    waitOk: 'ಸರಿ, ನಿಧಾನವಾಗಿ ಯೋಚಿಸಿ. ಸಿದ್ಧವಾದಾಗ ಬುಕ್ ಮಾಡಲು ಹೌದು, ಬೇಡವಾದರೆ ಬೇಡ ಎಂದು ಹೇಳಿ.',
+    unknownCar: 'ಕಾರು',
+    carUnknown: 'ಪರವಾಗಿಲ್ಲ, ಮೆಕ್ಯಾನಿಕ್ ಬಂದು ಕಾರು ನೋಡುತ್ತಾರೆ. ನೀವು ಯಾವ ಏರಿಯಾದಲ್ಲಿ ಇದ್ದೀರಿ?',
+    askCarAgain: 'ಕ್ಷಮಿಸಿ, ಕಾರಿನ ಹೆಸರು ಅರ್ಥವಾಗಲಿಲ್ಲ. ಸ್ವಿಫ್ಟ್, ಐ ಟ್ವೆಂಟಿ, ನೆಕ್ಸಾನ್ ಹಾಗೆ ಹೆಸರು ಮಾತ್ರ ಹೇಳಿ.',
+    askAreaAgain: 'ಕ್ಷಮಿಸಿ, ಏರಿಯಾ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಕೋರಮಂಗಲ, ವೈಟ್‌ಫೀಲ್ಡ್ ಹಾಗೆ ಏರಿಯಾ ಹೆಸರು ಹೇಳಿ.',
   },
 };
 

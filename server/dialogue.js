@@ -113,7 +113,9 @@ async function understand(text, step) {
     area,
     option: asksOption ? ai.option ?? rules.option : null,
     // If the rules heard a clear "no", the model is not allowed to turn it into a booking.
-    yesNo: step === 'confirm' ? (rules.yesNo === 'no' ? 'no' : ai.yesNo || rules.yesNo) : null,
+    // The same for "wait": the caller is still deciding.
+    yesNo: step === 'confirm' ? (rules.yesNo === 'no' || rules.yesNo === 'wait' ? rules.yesNo : ai.yesNo || rules.yesNo) : null,
+    unsure: rules.unsure,
     source: 'ai',
   };
 }
@@ -234,6 +236,15 @@ function continueAfterProblem(s) {
   return readQuotes(s);
 }
 
+const MAX_CAR_WORDS = 4; // "Maruti Suzuki Swift Dzire"
+const MAX_AREA_WORDS = 7; // "Koramangala 5th block near Sony signal"
+
+/** Short enough to be a name, after lead-ins like "it's a" are trimmed. */
+function looksLikeName(text, maxWords) {
+  const value = cleanFreeText(text);
+  return !!value && value.split(' ').length <= maxWords;
+}
+
 /** A car or area we do not know: keep what the caller said, tidied for the job card. */
 function freeTextValue(text) {
   const value = cleanFreeText(text) || String(text).trim().slice(0, 40);
@@ -290,15 +301,33 @@ async function handleTurn(callId, rawText) {
     }
 
     case 'car': {
-      s.car = u.car || { name: freeTextValue(text), segment: catalogue.defaultSegment, known: false };
+      let carNotKnown = false;
+      if (u.car) s.car = u.car;
+      else if (u.unsure) {
+        // "I don't know" is fine: price as a typical car, the mechanic checks on the visit.
+        s.car = { name: say(s.lang, 'unknownCar'), segment: catalogue.defaultSegment, known: false };
+        carNotKnown = true;
+      } else if (looksLikeName(text, MAX_CAR_WORDS)) {
+        s.car = { name: freeTextValue(text), segment: catalogue.defaultSegment, known: false };
+      } else {
+        // Long chatter (often background noise or TV) is not a car name.
+        return missOrAsk(s, 'askCarAgain');
+      }
+      s.misses = 0;
       if (u.area) s.area = u.area;
       if (s.area) return readQuotes(s);
       s.step = 'area';
+      if (carNotKnown) return ask(s, say(s.lang, 'carUnknown'));
       return ask(s, say(s.lang, 'askArea', { car: s.car.name }));
     }
 
     case 'area': {
-      s.area = u.area || { name: freeTextValue(text), known: false };
+      if (u.area) s.area = u.area;
+      // A car name or "I don't know" is not an address; nor is long chatter.
+      else if (!u.car && !u.unsure && looksLikeName(text, MAX_AREA_WORDS)) {
+        s.area = { name: freeTextValue(text), known: false };
+      } else return missOrAsk(s, 'askAreaAgain');
+      s.misses = 0;
       return readQuotes(s);
     }
 
@@ -309,6 +338,8 @@ async function handleTurn(callId, rawText) {
     }
 
     case 'confirm': {
+      // "Haan, ek minute" / "wait": never a booking, and not a failed attempt either.
+      if (u.yesNo === 'wait') return ask(s, say(s.lang, 'waitOk'));
       if (u.yesNo === 'yes') return book(s);
       // "No, the first one" or just "the first one": switch option and confirm again.
       const changed = optionFromPrice(text, s.quotes) || u.option;

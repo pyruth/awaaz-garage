@@ -48,6 +48,9 @@ The job card on the right is what the service team would see. It fills in while 
 - At the quotes, say "repeat", or pick by price ("the 2,900 one")
 - At the confirmation, say "no, the first one" to switch option
 - Say "accident ho gaya" to see the urgent handover
+- Describe it without naming it: "hot air is coming from the vents" (AC) or "gaadi garam ho rahi hai, jhatke lag rahe hain" (engine)
+- At the car question, say "pata nahi": you still get quotes, and the mechanic checks the car on the visit
+- At the confirmation, say "haan, ek minute": it waits instead of booking
 
 ## Why voice
 
@@ -94,6 +97,7 @@ All are optional. See `.env.example`.
 | `LLM_API_KEY` | empty | Key for an OpenAI-compatible chat model |
 | `LLM_MODEL` | empty | Model name. The AI model is off unless this and the key are set |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint of the chat model provider |
+| `LLM_TIMEOUT_MS` | `6000` | How long to wait for the AI model before the rules answer |
 | `PORT` | `3000` | Port the server listens on |
 
 ## Project layout
@@ -121,7 +125,7 @@ test/
 npm test
 ```
 
-22 tests play full calls in English, Hindi, Hinglish, Tamil and Kannada, and check the handover and safety cases (for example, a question is never heard as "yes").
+28 tests play full calls in English, Hindi, Hinglish, Tamil and Kannada, and check the handover and safety cases (for example, a question is never heard as "yes", and "haan, ek minute" never books). They also cover messy, real speech: callers who describe a symptom instead of naming the problem ("hot air from the vents", "gaadi garam ho rahi hai"), Kannada and Tamil said in English letters ("eradu", "houdu"), and background chatter at the car question.
 
 ## What this prototype does not do yet
 

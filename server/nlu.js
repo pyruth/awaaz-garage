@@ -97,9 +97,11 @@ const findEmergency = makeList([
 ]);
 
 const findHuman = makeList([
-  'agent', 'human', 'real person', 'executive', 'customer care', 'representative',
-  'operator', 'kisi se baat', 'insaan', 'aadmi se',
-  'एजेंट', 'इंसान', 'आदमी से', 'किसी से बात', 'कस्टमर केयर',
+  'agent', 'human', 'manager', 'executive', 'real person', 'connect me',
+  'talk to a person', 'speak to a person', 'talk to someone', 'speak to someone', 'talk to somebody', 'speak to somebody',
+  'talk to a human', 'speak to a human', 'talk to a real', 'speak with someone', 'speak with a person',
+  'customer care', 'representative', 'operator', 'kisi se baat', 'insaan', 'insan', 'aadmi se',
+  'एजेंट', 'इंसान', 'आदमी से', 'किसी से बात', 'कस्टमर केयर', 'मैनेजर',
   'ஏஜென்ட்', 'ஏஜெண்ட்', 'ஆளிடம்', 'மனிதர்', 'யாராவது', 'கஸ்டமர் கேர்',
   'ಏಜೆಂಟ್', 'ಮನುಷ್ಯ', 'ಯಾರಾದರೂ', 'ಕಸ್ಟಮರ್ ಕೇರ್',
 ]);
@@ -127,9 +129,9 @@ const optionStrong = [
 // Pass 2: plain number words, matched per word so "दे दो" (give it) after
 // "पहला" does not turn option one into option two.
 const optionWordExact = [
-  new Set(['one', 'won', 'ek', 'एक']),
-  new Set(['two', 'दो']),
-  new Set(['three', 'tree', 'teen', 'tin', 'तीन']),
+  new Set(['one', 'won', 'ek', 'एक', 'ondu', 'onnu', 'onu']),
+  new Set(['two', 'दो', 'eradu', 'yeradu', 'rendu', 'irandu']),
+  new Set(['three', 'tree', 'teen', 'tin', 'तीन', 'mooru', 'muru', 'moonu', 'munu', 'moondru']),
 ];
 const optionWordPrefix = [
   ['ஒன்ற', 'ஒண்ண', 'ஒன்ன', 'ಒಂದ'],
@@ -164,6 +166,7 @@ const findNo = makeList([
   'नहीं', 'नही', 'कैंसिल', 'रहने दो', 'रहने दीजिए',
   'வேண்டாம்', 'வேணாம்', 'இல்லை', 'கேன்சல்',
   'ಬೇಡ', 'ಕ್ಯಾನ್ಸಲ್',
+  'beda', 'venda', 'vendam', 'vendaam', 'illa', 'illai',
 ]);
 const noWords = new Set(['मत', 'नो', 'இல்ல', 'நோ', 'ಇಲ್ಲ', 'ಇಲ್ಲಾ', 'ನೋ']);
 
@@ -173,6 +176,25 @@ const findYes = makeList([
   'ठीक है', 'बुक कर', 'भेज दो', 'भेज दीजिए', 'कर दो', 'कर दीजिए',
   'ஆமா', 'ஆமாம்', 'புக் பண்ண', 'புக் செய்', 'அனுப்புங்க',
   'ಹೌದು', 'ಬುಕ್ ಮಾಡಿ', 'ಕಳುಹಿಸಿ', 'ಕಳಿಸಿ',
+  'houdu', 'haudu', 'howdu', 'sari', 'seri', 'aama', 'aamam', 'aamaa',
+]);
+
+// "Yes, one minute" or "wait" is not a yes: the caller is still deciding.
+const findHold = makeList([
+  'wait', 'hold on', 'one minute', 'one second', 'a minute', 'a second', 'let me think', 'let me check',
+  'ek minute', 'ek min', 'ek second', 'ruko', 'rukiye', 'ruk jao', 'sochna', 'soch ke', 'baad mein',
+  'एक मिनट', 'रुको', 'रुकिए', 'सोच', 'बाद में',
+  'ஒரு நிமிஷம்', 'இருங்க', 'யோசி', 'oru nimisham', 'irunga',
+  'ಒಂದು ನಿಮಿಷ', 'ಇರಿ', 'ಯೋಚನೆ', 'ondu nimisha', 'iri',
+]);
+
+// "I don't know" / "not sure": the caller cannot answer the question.
+const findUnsure = makeList([
+  "don't know", 'dont know', 'do not know', 'not sure', 'no idea', 'forgot', 'i forget', 'cannot remember', "can't remember",
+  'pata nahi', 'pata nahin', 'maloom nahi', 'malum nahi', 'yaad nahi',
+  'पता नहीं', 'मालूम नहीं', 'याद नहीं',
+  'தெரியல', 'தெரியாது', 'ஞாபகம் இல்ல', 'theriyala', 'theriyadhu',
+  'ಗೊತ್ತಿಲ್ಲ', 'ನೆನಪಿಲ್ಲ', 'gottilla', 'gothilla',
 ]);
 const yesWords = new Set([
   'हां', 'हा', 'जी', 'हांजी', 'ठीक', 'यस', 'ओके',
@@ -184,6 +206,7 @@ function detectYesNo(norm) {
   const words = norm.split(' ');
   // A refusal always wins, so we never book by mistake.
   if (findNo(norm) || words.some((w) => noWords.has(w))) return 'no';
+  if (findHold(norm)) return 'wait';
   if (findYes(norm) || words.some((w) => yesWords.has(w))) return 'yes';
   return null;
 }
@@ -232,6 +255,7 @@ function ruleUnderstand(text, step) {
     area: detectArea(norm),
     option: step === 'option' || step === 'confirm' ? detectOption(norm) : null,
     yesNo: step === 'confirm' ? detectYesNo(norm) : null,
+    unsure: !!findUnsure(norm),
     source: 'rules',
   };
 }

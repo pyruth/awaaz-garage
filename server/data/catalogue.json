@@ -12,7 +12,7 @@
       "id": "brake",
       "base": [1800, 2900, 4200],
       "name": { "en": "brake repair", "hi": "ब्रेक की मरम्मत", "ta": "பிரேக் ரிப்பேர்", "kn": "ಬ್ರೇಕ್ ರಿಪೇರಿ" },
-      "keywords": ["brake", "brakes", "braking", "break", "breaks", "ब्रेक", "பிரேக்", "ப்ரேக்", "ಬ್ರೇಕ್"]
+      "keywords": ["brake", "brakes", "braking", "break", "breaks", "ब्रेक", "பிரேக்", "ப்ரேக்", "ಬ್ರೇಕ್", "to stop", "when i stop", "while stopping", "stopping", "squeak", "squeaking", "squeal", "squealing", "grinding", "rukne", "rukti nahi", "ruk nahi", "रुकती नहीं", "रुकने", "நிக்கல", "நிற்கல", "ನಿಲ್ಲಲ್ಲ", "ನಿಲ್ತಿಲ್ಲ"]
     },
     {
       "id": "clutch",
@@ -24,25 +24,25 @@
       "id": "ac",
       "base": [1500, 2400, 3600],
       "name": { "en": "AC service", "hi": "एसी सर्विस", "ta": "ஏசி சர்வீஸ்", "kn": "ಎಸಿ ಸರ್ವಿಸ್" },
-      "keywords": ["ac", "a c", "a/c", "air conditioner", "air conditioning", "aircon", "cooling", "thanda", "एसी", "ए सी", "कूलिंग", "ठंडा", "ठंडी", "ஏசி", "ஏ சி", "கூலிங்", "குளிர்", "ಎಸಿ", "ಏಸಿ", "ಎ ಸಿ", "ಕೂಲಿಂಗ್", "ತಂಪ"]
+      "keywords": ["ac", "a c", "a/c", "air conditioner", "air conditioning", "aircon", "cooling", "thanda", "एसी", "ए सी", "कूलिंग", "ठंडा", "ठंडी", "ஏசி", "ஏ சி", "கூலிங்", "குளிர்", "ಎಸಿ", "ಏಸಿ", "ಎ ಸಿ", "ಕೂಲಿಂಗ್", "ತಂಪ", "cold air", "hot air", "no cold", "not cold", "vent", "vents", "fan", "blower", "thandi hawa", "garam hawa", "ठंडी हवा", "गरम हवा", "गर्म हवा", "குளிர்ச்சி", "சூடான காற்று", "ತಣ್ಣನೆ", "ಬಿಸಿ ಗಾಳಿ"]
     },
     {
       "id": "battery",
       "base": [3800, 4900, 6500],
       "name": { "en": "battery replacement", "hi": "बैटरी बदलना", "ta": "பேட்டரி மாற்றம்", "kn": "ಬ್ಯಾಟರಿ ಬದಲಾವಣೆ" },
-      "keywords": ["battery", "self start", "not starting", "won't start", "wont start", "does not start", "doesn't start", "start nahi", "start nahin", "बैटरी", "बैट्री", "स्टार्ट नहीं", "चालू नहीं", "பேட்டரி", "ஸ்டார்ட் ஆக", "ಬ್ಯಾಟರಿ", "ಸ್ಟಾರ್ಟ್ ಆಗ"]
+      "keywords": ["battery", "self start", "not starting", "won't start", "wont start", "does not start", "doesn't start", "start nahi", "start nahin", "बैटरी", "बैट्री", "स्टार्ट नहीं", "चालू नहीं", "பேட்டரி", "ஸ்டார்ட் ஆக", "ಬ್ಯಾಟರಿ", "ಸ್ಟಾರ್ಟ್ ಆಗ", "dead", "turn the key", "nothing happens", "jump start", "start hi nahi", "start hi nahin", "start nahi ho", "chalu hi nahi", "स्टार्ट ही नहीं", "चालू ही नहीं", "ஸ்டார்ட் ஆகல", "ಸ್ಟಾರ್ಟ್ ಆಗ್ತಿಲ್ಲ"]
     },
     {
       "id": "tyre",
       "base": [3200, 4300, 5800],
       "name": { "en": "tyre replacement", "hi": "टायर बदलना", "ta": "டயர் மாற்றம்", "kn": "ಟೈರ್ ಬದಲಾವಣೆ" },
-      "keywords": ["tyre", "tyres", "tire", "tires", "puncture", "punctured", "puncher", "wheel", "टायर", "पंचर", "पंक्चर", "டயர்", "பஞ்சர்", "ಟೈರ್", "ಟಯರ್", "ಪಂಕ್ಚರ್", "ಪಂಚರ್"]
+      "keywords": ["tyre", "tyres", "tire", "tires", "puncture", "punctured", "puncher", "wheel", "टायर", "पंचर", "पंक्चर", "டயர்", "பஞ்சர்", "ಟೈರ್", "ಟಯರ್", "ಪಂಕ್ಚರ್", "ಪಂಚರ್", "flat", "pulls to", "pulling to", "pulls left", "pulls right", "alignment", "balancing", "hawa kam", "हवा कम", "காத்து இல்ல", "ಗಾಳಿ ಇಲ್ಲ"]
     },
     {
       "id": "dent",
       "base": [2500, 3800, 5500],
       "name": { "en": "dent and paint work", "hi": "डेंट और पेंट का काम", "ta": "டென்ட் மற்றும் பெயிண்ட் வேலை", "kn": "ಡೆಂಟ್ ಮತ್ತು ಪೇಂಟ್ ಕೆಲಸ" },
-      "keywords": ["dent", "dents", "dented", "scratch", "scratches", "paint", "painting", "डेंट", "स्क्रैच", "खरोंच", "पेंट", "டென்ட்", "கீறல்", "ஸ்கிராட்ச்", "பெயிண்ட்", "ಡೆಂಟ್", "ಗೀರು", "ಸ್ಕ್ರಾಚ್", "ಪೇಂಟ್"]
+      "keywords": ["dent", "dents", "dented", "scratch", "scratches", "paint", "painting", "डेंट", "स्क्रैच", "खरोंच", "पेंट", "டென்ட்", "கீறல்", "ஸ்கிராட்ச்", "பெயிண்ட்", "ಡೆಂಟ್", "ಗೀರು", "ಸ್ಕ್ರಾಚ್", "ಪೇಂಟ್", "hit my car", "hit the car", "pressed in", "bumper", "scrape", "scraped", "thok", "takkar", "टक्कर", "ठोक", "பம்பர்", "இடிச்சு", "ಬಂಪರ್", "ಗುದ್ದಿ"]
     },
     {
       "id": "wash",
@@ -54,7 +54,7 @@
       "id": "engine",
       "base": [1200, 2200, 3500],
       "name": { "en": "engine check-up", "hi": "इंजन की जांच", "ta": "இன்ஜின் செக்கப்", "kn": "ಇಂಜಿನ್ ತಪಾಸಣೆ" },
-      "keywords": ["engine", "noise", "noisy", "sound", "awaaz", "awaz", "aawaz", "smoke", "check light", "engine light", "mileage", "pickup", "इंजन", "आवाज", "धुआं", "धुआ", "माइलेज", "पिकअप", "இன்ஜின்", "என்ஜின்", "இஞ்சின்", "சத்தம்", "புகை", "மைலேஜ்", "ಇಂಜಿನ್", "ಎಂಜಿನ್", "ಶಬ್ದ", "ಸದ್ದು", "ಹೊಗೆ", "ಮೈಲೇಜ್"]
+      "keywords": ["engine", "noise", "noisy", "sound", "awaaz", "awaz", "aawaz", "smoke", "check light", "engine light", "mileage", "pickup", "इंजन", "आवाज", "धुआं", "धुआ", "माइलेज", "पिकअप", "இன்ஜின்", "என்ஜின்", "இஞ்சின்", "சத்தம்", "புகை", "மைலேஜ்", "ಇಂಜಿನ್", "ಎಂಜಿನ್", "ಶಬ್ದ", "ಸದ್ದು", "ಹೊಗೆ", "ಮೈಲೇಜ್", "smell", "smells", "smelling", "burning", "heat", "heating", "overheat", "overheating", "hot", "garam", "jhatke", "jhatka", "jerk", "jerking", "warning light", "dashboard", "dhuan", "dhuaan", "badbu", "गरम", "गर्म", "झटके", "झटका", "बदबू", "जलने", "சூடா", "சூடு", "ஹீட்", "நாற்றம்", "வாசனை", "ಬಿಸಿ", "ಹೀಟ್", "ವಾಸನೆ"]
     },
     {
       "id": "service",

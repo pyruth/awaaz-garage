@@ -124,6 +124,15 @@ test('Asking for a person hands over at any step', async () => {
   assert.equal(r.agent.car, 'Maruti Swift');
 });
 
+test('Plain English request for a person at the car question hands over, not saved as the car', async () => {
+  for (const ask of ['I want to talk to a person', 'can I speak to someone', 'connect me to your manager']) {
+    const r = await play('en', ['my AC is not cooling', ask]);
+    assert.equal(r.agent.status, 'handoff', ask);
+    assert.equal(r.agent.handoffReason, 'caller_asked', ask);
+    assert.equal(r.agent.car, null, ask);
+  }
+});
+
 test('Two failed attempts to understand the problem hand over to a human', async () => {
   const once = await play('en', ['umm hello']);
   assert.equal(once.agent.status, 'in_progress');
@@ -225,4 +234,58 @@ test('AI model is off without a key, and its reply parser is strict', async () =
     wantsHuman: false,
     repeat: false,
   });
+});
+
+/* ---------- real, messy callers ---------- */
+
+test('Callers who describe symptoms instead of naming the problem', async () => {
+  const cases = [
+    ['en', 'the car shakes when I press the pedal to stop', 'brake repair'],
+    ['en', 'car takes long to stop', 'brake repair'],
+    ['en', 'hot air coming from the vents', 'AC service'],
+    ['en', 'the car is dead, nothing happens when I turn the key', 'battery replacement'],
+    ['en', 'car pulls to the left side while driving', 'tyre replacement'],
+    ['en', 'somebody hit my car in parking and the door is pressed in', 'dent and paint work'],
+    ['en', 'burning smell coming from the front', 'engine check-up'],
+    ['hi', 'gaadi garam ho rahi hai aur jhatke lag rahe hain', 'engine check-up'],
+    ['hi', 'gaadi start hi nahi ho rahi', 'battery replacement'],
+    ['hi', 'गाड़ी बहुत गरम हो जाती है', 'engine check-up'],
+    ['ta', 'கார் ரொம்ப சூடாகுது', 'engine check-up'],
+    ['kn', 'ಕಾರು ತುಂಬಾ ಬಿಸಿ ಆಗ್ತಿದೆ', 'engine check-up'],
+  ];
+  for (const [lang, said, service] of cases) {
+    const r = await play(lang, [said]);
+    assert.equal(r.agent.service, service, said);
+  }
+});
+
+test('"Haan, ek minute" or "wait" never books; a later yes does', async () => {
+  const lines = ['AC kaam nahi kar raha', 'Swift', 'Koramangala', 'do'];
+  for (const hold of ['haan ek minute ruko', 'yes wait', 'hold on let me check']) {
+    const r = await play('hi', [...lines, hold]);
+    assert.equal(r.agent.status, 'in_progress', hold);
+    assert.equal(r.agent.step, 'confirm', hold);
+  }
+  const r = await play('hi', [...lines, 'haan ek minute', 'haan theek hai']);
+  assert.equal(r.agent.status, 'booked');
+});
+
+test('Kannada and Tamil said in English letters', async () => {
+  const kn = await play('kn', ['nanna car AC cooling agtilla', 'Swift', 'Jayanagar', 'eradu', 'houdu']);
+  assert.equal(kn.agent.status, 'booked');
+  assert.equal(kn.agent.booking.price, kn.agent.quotes[1].price);
+  const ta = await play('ta', ['en car la AC cooling aagala', 'Swift', 'Whitefield', 'moonu', 'aama']);
+  assert.equal(ta.agent.status, 'booked');
+});
+
+test('Background chatter is not saved as the car, and a car is not saved as the area', async () => {
+  const r = await play('en', ['my AC is not cooling', 'and that is a huge six over long on and the crowd goes wild', 'Swift', 'Indiranagar']);
+  assert.equal(r.agent.car, 'Maruti Swift');
+  assert.equal(r.agent.area, 'Indiranagar');
+});
+
+test('"I don\'t know" the car still gets quotes; the mechanic checks on the visit', async () => {
+  const r = await play('hi', ['AC kaam nahi kar raha', 'pata nahi', 'Koramangala', 'ek', 'haan']);
+  assert.equal(r.agent.status, 'booked');
+  assert.equal(r.agent.car, 'गाड़ी');
 });
