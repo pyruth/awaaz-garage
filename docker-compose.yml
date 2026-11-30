@@ -1,0 +1,22 @@
+# Start with:  docker compose up
+# Then open:   http://localhost:3000   (use Chrome for voice)
+#
+# No .env file and no keys are needed. Every variable below has a safe default.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      BRAND_NAME: ${BRAND_NAME:-Awaaz Garage}
+      # Optional AI model for understanding messy speech. Leave empty to use the built-in rules.
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

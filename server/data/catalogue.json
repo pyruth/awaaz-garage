@@ -1,0 +1,109 @@
+{
+  "_note": "SAMPLE DATA ONLY. Prices are invented for the prototype and are not real quotes from any company.",
+  "segments": { "hatchback": 1.0, "sedan": 1.2, "suv": 1.45 },
+  "defaultSegment": "hatchback",
+  "tiers": [
+    { "n": 1, "id": "budget", "parts": "Local parts" },
+    { "n": 2, "id": "standard", "parts": "Factory-grade (OES) parts" },
+    { "n": 3, "id": "premium", "parts": "Genuine company (OEM) parts" }
+  ],
+  "services": [
+    {
+      "id": "brake",
+      "base": [1800, 2900, 4200],
+      "name": { "en": "brake repair", "hi": "ब्रेक की मरम्मत", "ta": "பிரேக் ரிப்பேர்", "kn": "ಬ್ರೇಕ್ ರಿಪೇರಿ" },
+      "keywords": ["brake", "brakes", "braking", "break", "breaks", "ब्रेक", "பிரேக்", "ப்ரேக்", "ಬ್ರೇಕ್"]
+    },
+    {
+      "id": "clutch",
+      "base": [5500, 7800, 11000],
+      "name": { "en": "clutch repair", "hi": "क्लच की मरम्मत", "ta": "கிளட்ச் ரிப்பேர்", "kn": "ಕ್ಲಚ್ ರಿಪೇರಿ" },
+      "keywords": ["clutch", "gear", "gears", "क्लच", "गियर", "गेयर", "கிளட்ச்", "க்ளட்ச்", "கியர்", "ಕ್ಲಚ್", "ಗೇರ್", "ಗಿಯರ್"]
+    },
+    {
+      "id": "ac",
+      "base": [1500, 2400, 3600],
+      "name": { "en": "AC service", "hi": "एसी सर्विस", "ta": "ஏசி சர்வீஸ்", "kn": "ಎಸಿ ಸರ್ವಿಸ್" },
+      "keywords": ["ac", "a c", "a/c", "air conditioner", "air conditioning", "aircon", "cooling", "thanda", "एसी", "ए सी", "कूलिंग", "ठंडा", "ठंडी", "ஏசி", "ஏ சி", "கூலிங்", "குளிர்", "ಎಸಿ", "ಏಸಿ", "ಎ ಸಿ", "ಕೂಲಿಂಗ್", "ತಂಪ"]
+    },
+    {
+      "id": "battery",
+      "base": [3800, 4900, 6500],
+      "name": { "en": "battery replacement", "hi": "बैटरी बदलना", "ta": "பேட்டரி மாற்றம்", "kn": "ಬ್ಯಾಟರಿ ಬದಲಾವಣೆ" },
+      "keywords": ["battery", "self start", "not starting", "won't start", "wont start", "does not start", "doesn't start", "start nahi", "start nahin", "बैटरी", "बैट्री", "स्टार्ट नहीं", "चालू नहीं", "பேட்டரி", "ஸ்டார்ட் ஆக", "ಬ್ಯಾಟರಿ", "ಸ್ಟಾರ್ಟ್ ಆಗ"]
+    },
+    {
+      "id": "tyre",
+      "base": [3200, 4300, 5800],
+      "name": { "en": "tyre replacement", "hi": "टायर बदलना", "ta": "டயர் மாற்றம்", "kn": "ಟೈರ್ ಬದಲಾವಣೆ" },
+      "keywords": ["tyre", "tyres", "tire", "tires", "puncture", "punctured", "puncher", "wheel", "टायर", "पंचर", "पंक्चर", "டயர்", "பஞ்சர்", "ಟೈರ್", "ಟಯರ್", "ಪಂಕ್ಚರ್", "ಪಂಚರ್"]
+    },
+    {
+      "id": "dent",
+      "base": [2500, 3800, 5500],
+      "name": { "en": "dent and paint work", "hi": "डेंट और पेंट का काम", "ta": "டென்ட் மற்றும் பெயிண்ட் வேலை", "kn": "ಡೆಂಟ್ ಮತ್ತು ಪೇಂಟ್ ಕೆಲಸ" },
+      "keywords": ["dent", "dents", "dented", "scratch", "scratches", "paint", "painting", "डेंट", "स्क्रैच", "खरोंच", "पेंट", "டென்ட்", "கீறல்", "ஸ்கிராட்ச்", "பெயிண்ட்", "ಡೆಂಟ್", "ಗೀರು", "ಸ್ಕ್ರಾಚ್", "ಪೇಂಟ್"]
+    },
+    {
+      "id": "wash",
+      "base": [500, 900, 1500],
+      "name": { "en": "car wash and cleaning", "hi": "कार वॉश और सफाई", "ta": "கார் வாஷ்", "kn": "ಕಾರ್ ವಾಶ್" },
+      "keywords": ["wash", "washing", "cleaning", "polish", "polishing", "detailing", "वॉश", "वाश", "धुलाई", "सफाई", "पॉलिश", "வாஷ்", "கிளீனிங்", "பாலிஷ்", "ವಾಶ್", "ವಾಷ್", "ಕ್ಲೀನಿಂಗ್", "ಪಾಲಿಶ್"]
+    },
+    {
+      "id": "engine",
+      "base": [1200, 2200, 3500],
+      "name": { "en": "engine check-up", "hi": "इंजन की जांच", "ta": "இன்ஜின் செக்கப்", "kn": "ಇಂಜಿನ್ ತಪಾಸಣೆ" },
+      "keywords": ["engine", "noise", "noisy", "sound", "awaaz", "awaz", "aawaz", "smoke", "check light", "engine light", "mileage", "pickup", "इंजन", "आवाज", "धुआं", "धुआ", "माइलेज", "पिकअप", "இன்ஜின்", "என்ஜின்", "இஞ்சின்", "சத்தம்", "புகை", "மைலேஜ்", "ಇಂಜಿನ್", "ಎಂಜಿನ್", "ಶಬ್ದ", "ಸದ್ದು", "ಹೊಗೆ", "ಮೈಲೇಜ್"]
+    },
+    {
+      "id": "service",
+      "base": [2600, 3900, 5800],
+      "name": { "en": "general service", "hi": "जनरल सर्विस", "ta": "ஜெனரல் சர்வீஸ்", "kn": "ಜನರಲ್ ಸರ್ವಿಸ್" },
+      "keywords": ["service", "servicing", "oil change", "oil", "check up", "checkup", "सर्विस", "सर्विसिंग", "ऑयल", "ऑइल", "சர்வீஸ்", "ஆயில்", "ಸರ್ವಿಸ್", "ಸರ್ವೀಸ್", "ಆಯಿಲ್"]
+    }
+  ],
+  "cars": [
+    { "name": "Maruti Dzire", "segment": "sedan", "aliases": ["swift dzire", "dzire", "desire", "डिजायर", "டிசையர்", "ಡಿಜೈರ್"] },
+    { "name": "Maruti Swift", "segment": "hatchback", "aliases": ["swift", "स्विफ्ट", "ஸ்விஃப்ட்", "ஸ்விப்ட்", "ಸ್ವಿಫ್ಟ್"] },
+    { "name": "Maruti Baleno", "segment": "hatchback", "aliases": ["baleno", "बलेनो", "பலேனோ", "ಬಲೆನೊ", "ಬಲೇನೋ"] },
+    { "name": "Maruti WagonR", "segment": "hatchback", "aliases": ["wagon r", "wagonr", "वैगन आर", "वैगनआर", "வேகன் ஆர்", "ವ್ಯಾಗನ್ ಆರ್"] },
+    { "name": "Maruti Alto", "segment": "hatchback", "aliases": ["alto", "ऑल्टो", "आल्टो", "ஆல்டோ", "ಆಲ್ಟೊ", "ಆಲ್ಟೋ"] },
+    { "name": "Maruti Brezza", "segment": "suv", "aliases": ["brezza", "breeza", "ब्रेजा", "பிரெஸ்ஸா", "ಬ್ರೆಜ್ಜಾ"] },
+    { "name": "Maruti Ertiga", "segment": "suv", "aliases": ["ertiga", "अर्टिगा", "எர்டிகா", "ಎರ್ಟಿಗಾ"] },
+    { "name": "Hyundai i20", "segment": "hatchback", "aliases": ["i20", "i 20", "आई20", "आई 20", "आई ट्वेंटी", "ஐ20", "ஐ 20", "ಐ20", "ಐ 20"] },
+    { "name": "Hyundai i10", "segment": "hatchback", "aliases": ["i10", "i 10", "आई10", "आई 10", "आई टेन", "ஐ10", "ஐ 10", "ಐ10", "ಐ 10"] },
+    { "name": "Hyundai Verna", "segment": "sedan", "aliases": ["verna", "वरना", "वर्ना", "வெர்னா", "ವರ್ನಾ"] },
+    { "name": "Hyundai Creta", "segment": "suv", "aliases": ["creta", "क्रेटा", "கிரெட்டா", "க்ரெட்டா", "ಕ್ರೆಟಾ"] },
+    { "name": "Honda City", "segment": "sedan", "aliases": ["honda city", "होंडा सिटी", "ஹோண்டா சிட்டி", "ಹೋಂಡಾ ಸಿಟಿ"], "weakAliases": ["city", "सिटी", "சிட்டி", "ಸಿಟಿ"] },
+    { "name": "Honda Amaze", "segment": "sedan", "aliases": ["amaze", "अमेज", "அமேஸ்", "ಅಮೇಜ್"] },
+    { "name": "Tata Nexon", "segment": "suv", "aliases": ["nexon", "नेक्सॉन", "नेक्सन", "நெக்ஸான்", "ನೆಕ್ಸಾನ್"] },
+    { "name": "Tata Tiago", "segment": "hatchback", "aliases": ["tiago", "टियागो", "டியாகோ", "ಟಿಯಾಗೊ"] },
+    { "name": "Tata Punch", "segment": "suv", "aliases": ["tata punch", "टाटा पंच"], "weakAliases": ["punch", "पंच", "பஞ்ச்", "ಪಂಚ್"] },
+    { "name": "Kia Seltos", "segment": "suv", "aliases": ["seltos", "सेल्टोस", "செல்டோஸ்", "ಸೆಲ್ಟೋಸ್"] },
+    { "name": "Renault Kwid", "segment": "hatchback", "aliases": ["kwid", "quid", "क्विड", "க்விட்", "ಕ್ವಿಡ್"] },
+    { "name": "Volkswagen Polo", "segment": "hatchback", "aliases": ["polo", "पोलो", "போலோ", "ಪೋಲೊ"] },
+    { "name": "Toyota Innova", "segment": "suv", "aliases": ["innova", "इनोवा", "இன்னோவா", "ಇನ್ನೋವಾ"] },
+    { "name": "Toyota Fortuner", "segment": "suv", "aliases": ["fortuner", "फॉर्च्यूनर", "ஃபார்ச்சூனர்", "ಫಾರ್ಚುನರ್"] },
+    { "name": "Mahindra XUV", "segment": "suv", "aliases": ["xuv", "xuv700", "xuv 700", "xuv300", "xuv 300", "xuv500", "xuv 500", "एक्सयूवी"] },
+    { "name": "Mahindra Scorpio", "segment": "suv", "aliases": ["scorpio", "स्कॉर्पियो", "ஸ்கார்பியோ", "ಸ್ಕಾರ್ಪಿಯೋ"] },
+    { "name": "Mahindra Thar", "segment": "suv", "aliases": ["thar", "थार", "தார்", "ಥಾರ್"] }
+  ],
+  "areas": [
+    { "name": "Koramangala", "aliases": ["koramangala", "कोरमंगला", "கோரமங்கலா", "ಕೋರಮಂಗಲ"] },
+    { "name": "HSR Layout", "aliases": ["hsr layout", "hsr", "एचएसआर", "எச்எஸ்ஆர்", "ಎಚ್ಎಸ್ಆರ್"] },
+    { "name": "Whitefield", "aliases": ["whitefield", "white field", "व्हाइटफील्ड", "வைட்ஃபீல்ட்", "ವೈಟ್ಫೀಲ್ಡ್"] },
+    { "name": "Electronic City", "aliases": ["electronic city", "electronics city", "इलेक्ट्रॉनिक सिटी", "எலக்ட்ரானிக் சிட்டி", "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ"] },
+    { "name": "Indiranagar", "aliases": ["indiranagar", "indira nagar", "इंदिरानगर", "इंदिरा नगर", "இந்திராநகர்", "இந்திரா நகர்", "ಇಂದಿರಾನಗರ"] },
+    { "name": "Jayanagar", "aliases": ["jayanagar", "jaya nagar", "जयनगर", "ஜெயநகர்", "ಜಯನಗರ"] },
+    { "name": "JP Nagar", "aliases": ["jp nagar", "j p nagar", "जेपी नगर", "ஜேபி நகர்", "ಜೆಪಿ ನಗರ"] },
+    { "name": "BTM Layout", "aliases": ["btm layout", "btm", "बीटीएम", "பிடிஎம்", "ಬಿಟಿಎಂ"] },
+    { "name": "Marathahalli", "aliases": ["marathahalli", "marathalli", "मराठाहल्ली", "மாரத்தஹள்ளி", "ಮಾರತ್ತಹಳ್ಳಿ"] },
+    { "name": "Hebbal", "aliases": ["hebbal", "हेब्बाल", "ஹெப்பால்", "ಹೆಬ್ಬಾಳ"] },
+    { "name": "Yelahanka", "aliases": ["yelahanka", "येलहंका", "யெலஹங்கா", "ಯಲಹಂಕ"] },
+    { "name": "Bellandur", "aliases": ["bellandur", "बेलंदूर", "பெல்லந்தூர்", "ಬೆಳ್ಳಂದೂರು"] },
+    { "name": "Malleshwaram", "aliases": ["malleshwaram", "malleswaram", "मल्लेश्वरम", "மல்லேஸ்வரம்", "ಮಲ್ಲೇಶ್ವರಂ"] },
+    { "name": "Rajajinagar", "aliases": ["rajajinagar", "rajaji nagar", "राजाजीनगर", "ராஜாஜிநகர்", "ರಾಜಾಜಿನಗರ"] },
+    { "name": "Banashankari", "aliases": ["banashankari", "बनशंकरी", "பனசங்கரி", "ಬನಶಂಕರಿ"] }
+  ]
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awaaz Garage: car service by voice</title>
+  <meta name="description" content="Call in your own language, hear three repair quotes and book a mechanic by voice.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2c230'/%3E%3Crect x='2.5' y='2.5' width='27' height='27' rx='4' fill='none' stroke='%231b1f23' stroke-width='2.5'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='15' fill='%231b1f23'%3EAG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <p class="plate" id="brand">Awaaz Garage</p>
+    <h1>Tell us what is wrong with your car. In your own language.</h1>
+    <p class="lede">Speak the problem, hear three quotes, and book a mechanic by saying yes. No forms, no typing.</p>
+  </header>
+
+  <main class="bench">
+    <section class="phone" id="phone" data-phase="idle" aria-labelledby="phone-title">
+      <h2 id="phone-title">Caller's phone</h2>
+
+      <fieldset class="langs" id="langs">
+        <legend>Speak in</legend>
+        <!-- language buttons are added by app.js -->
+      </fieldset>
+
+      <p class="try">Try saying <q id="sample"></q></p>
+
+      <div class="dial">
+        <button type="button" class="call" id="callBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+          <span id="callLabel">Start call</span>
+        </button>
+        <p class="status" id="status" role="status">Pick a language, then start the call.</p>
+      </div>
+
+      <ol class="talk" id="talk" aria-label="What was said on the call" aria-live="polite"></ol>
+
+      <form class="type" id="typeForm" autocomplete="off">
+        <label for="typeInput">No microphone? Type what the caller says</label>
+        <div class="type-row">
+          <input id="typeInput" type="text" maxlength="300" disabled>
+          <button type="submit" id="typeSend" disabled>Send</button>
+        </div>
+      </form>
+
+      <p class="notice" id="notice" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="card-title">
+      <div class="card-head">
+        <h2 id="card-title">Job card</h2>
+        <p>What the service team sees. It fills in while the caller is speaking.</p>
+      </div>
+
+      <p class="stamp" id="stamp" hidden></p>
+
+      <dl class="rows">
+        <div class="row"><dt>Call</dt><dd id="f-status">No call yet</dd></div>
+        <div class="row"><dt>Language</dt><dd id="f-language"></dd></div>
+        <div class="row tall"><dt>Problem, in the caller's words</dt><dd id="f-problem"></dd></div>
+        <div class="row"><dt>Service needed</dt><dd id="f-service"></dd></div>
+        <div class="row"><dt>Car</dt><dd id="f-car"></dd></div>
+        <div class="row"><dt>Area</dt><dd id="f-area"></dd></div>
+      </dl>
+
+      <h3>Quotes read out to the caller</h3>
+      <ol class="quotes" id="quotes">
+        <li><span class="q-n">1</span><span class="q-what">Budget<small>Local parts</small></span><span class="q-price"></span></li>
+        <li><span class="q-n">2</span><span class="q-what">Standard<small>Factory-grade (OES) parts</small></span><span class="q-price"></span></li>
+        <li><span class="q-n">3</span><span class="q-what">Premium<small>Genuine company (OEM) parts</small></span><span class="q-price"></span></li>
+      </ol>
+
+      <dl class="rows">
+        <div class="row"><dt>Booking</dt><dd id="f-booking"></dd></div>
+      </dl>
+
+      <p class="engine" id="engine"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Prototype for the Build for Bharat hackathon. Prices are samples, not real quotes. Voice works best in Chrome.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
